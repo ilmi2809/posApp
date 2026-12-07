@@ -1,80 +1,81 @@
-# Sistem POS & Manajemen Stok Toko Material A
+# posApp: POS & Inventory System for a Building Material Store
 
-Aplikasi Web Point of Sale (POS) & Inventory Management System yang dibangun berdasarkan spesifikasi **PRD-1.md**, **PRD-2.md**, **design.md**, dan dokumen rancangan UI/UX.
+A web-based Point of Sale (POS) and inventory management system for a building material store. Cashiers process sales, stock admins manage incoming stock, and a superadmin manages master data, user privileges, and reports.
 
----
+## Features
 
-## 🌟 Fitur Utama & Kesesuaian Requirement
+### Authentication & Role-Based Access Control
+- Three roles: **Superadmin**, **Admin Stock**, and **Kasir** (cashier)
+- Granular privilege matrix per module, managed by the Superadmin
+- Sidebar menu that shows only the modules a role can access
 
-### 1. Autentikasi & Role-Based Access Control (RBAC)
-- **Role Terintegrasi**: `Superadmin`, `Admin Stock`, `Kasir`.
-- **Dynamic Sidebar Navigation**: Menu sidebar hanya menampilkan link yang sesuai dengan hak akses (*privilege*) role pengelolanya.
-- **Pengaturan Privilege (Superadmin)**: Superadmin dapat mengelola hak akses per role secara granular (checkbox matrix per modul).
-- **Akun Demo Ready**:
-  - **Superadmin**: username `superadmin`, password `password`
-  - **Admin Stock**: username `adminstock`, password `password`
-  - **Kasir**: username `kasir`, password `password`
+### POS & Orders (Kasir)
+- Two-column POS screen: item catalog with real-time search on the left, sticky cart on the right
+- Server-side calculation of subtotal, 11% VAT (PPN), and grand total
+- Real-time stock validation that rejects orders exceeding available stock
+- Race-condition protection with database transactions and row-level locking (`lockForUpdate()`)
+- Unique invoice numbers in the format `INV/[ROMAN_MONTH]/[YEAR]/[SEQ]`, e.g. `INV/IX/2026/001`
+- Print-friendly thermal receipt layout
 
-### 2. POS & Modul Transaksi Order (Kasir)
-- **Interface 2 Kolom**: Catalog item di kiri dengan pencarian *real-time*, sticky cart summary di kanan.
-- **Hitung Otomatis**: Subtotal, Pajak PPn 11% (`subtotal × 11%`), dan Total Transaksi dihitung di server-side.
-- **Validasi Stok Real-Time & Anti-Minus**: Sistem secara otomatis menolak transaksi jika jumlah pesanan melebihi stok tersedia.
-- **Concurrency & Race Condition Protection**: Menggunakan Database Transaction & Row-Level Locking (`lockForUpdate()`) di MySQL/SQLite.
-- **Nomor Invoice Unik**: Format otomatis `INV/[BULAN_ROMAWI]/[TAHUN]/[URUTAN 3 DIGIT]` (contoh: `INV/IX/2026/001`).
-- **Cetak Struk/Invoice**: Layout struk thermal POS yang *print-friendly*.
+### Inventory (Admin Stock)
+- Stock overview with status badges: *Normal*, *Low (≤ 10)*, *Out of stock*
+- Stock-in entries with notes or delivery-order numbers
+- Stock movement audit trail (IN / OUT) with before and after quantities, operator, and order reference
 
-### 3. Manajemen Stok Barang (Admin Stock)
-- **Master Stok**: Menampilkan status stok dengan badge warna visual (*Stok Normal*, *Stok Menipis ≤ 10*, *Stok Habis*).
-- **Stock In (Input Stok Masuk)**: Admin Stock dapat menambahkan stok masuk beserta catatan/nomor surat jalan.
-- **Audit Trail Mutasi Stok**: Mencatat setiap histori pergerakan stok (`IN` / `OUT`), stok awal, stok akhir, operator user, dan referensi transaksi order.
+### Master Data & Reports (Superadmin)
+- Items, with auto-generated, immutable SKUs (`ITM-00001`), selling prices, units of measure, and payment methods
+- User and role management
+- Sales report filtered by date range, with item details and prices before and after tax
+- Stock position report
 
-### 4. Master Data & Reporting (Superadmin)
-- **Master Item**: CRUD SKU, Nama Barang, Kategori, Satuan (UoM), Harga Jual, Stok Awal.
-- **Master Harga Jual**: Pengelolaan harga jual per item.
-- **Master UoM**: Pengelolaan satuan (Pcs, Kg, Sak, Meter, Batang, Box, Roll, Set).
-- **Master Metode Pembayaran**: Cash, Debit, Kredit, Lainnya.
-- **Master User & Akun**: Pembuatan & pengaturan user serta penetapan role.
-- **Laporan Penjualan**: Filter rentang tanggal (`dd/mm/yyyy`), rincian item, harga sebelum & sesudah pajak.
-- **Laporan Stok Barang**: Laporan posisi stok barang real-time per tanggal.
+### Other
+- Responsive layout with a mobile sidebar toggle
+- Docker image ready for deployment on Render
 
----
+## Tech Stack
 
-## 🛠️ Technology Stack
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 13, PHP 8.3 |
+| Auth & RBAC | Laravel Auth, Spatie Laravel-Permission |
+| Frontend | Blade, Tailwind CSS 4 |
+| Database | SQLite (default) or MySQL |
+| Testing | PHPUnit feature tests |
+| Deployment | Docker (Render) |
 
-- **Backend**: Laravel 11 / PHP 8.5
-- **Database**: MySQL
-- **Auth & RBAC**: Laravel Auth + Spatie Laravel-Permission
-- **Frontend**: Blade + Vanilla CSS Design System (Flat Solid, High Contrast, Desktop-First)
-- **Testing Framework**: PHPUnit / Laravel Feature Tests
+## Getting Started
 
----
-
-## 🚀 Cara Menjalankan Aplikasi
-
-### 1. Kloning / Akses Repository
-Pastikan dependensi PHP & Composer terinstal:
 ```bash
+git clone https://github.com/ilmi2809/posApp.git
+cd posApp
 composer install
-```
-
-### 2. Jalankan Migrasi & Seeder Data Awal
-```bash
+npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
 php artisan migrate:fresh --seed
-```
-
-### 3. Jalankan Dev Server
-```bash
+npm run dev
 php artisan serve
 ```
-Buka browser di: `http://127.0.0.1:8000`
 
----
+Open http://127.0.0.1:8000.
 
-## 🧪 Menjalankan Automated Tests
+### Demo accounts
 
-Aplikasi dilengkapi dengan pengujian otomatis (*Feature Tests*) untuk memverifikasi login, perhitungan transaksi, validasi stok, keunikan invoice, dan stok masuk.
+| Role | Username | Password |
+|---|---|---|
+| Superadmin | `superadmin` | `password` |
+| Admin Stock | `adminstock` | `password` |
+| Kasir | `kasir` | `password` |
 
-Jalankan perintah berikut:
+## Tests
+
+Feature tests cover login, transaction calculation, stock validation, invoice uniqueness, and stock-in:
+
 ```bash
 php artisan test
 ```
+
+## Author
+
+**Ilmi Syahbana Hasanudin**: [GitHub](https://github.com/ilmi2809)
