@@ -4,7 +4,7 @@
 @section('page-header', 'Pengaturan Privilege Role: ' . $role->name)
 
 @section('content')
-<div style="max-width: 900px; margin: 0 auto;">
+<div  class="view-style-955ab49b8">
   <form action="{{ route('roles.update', $role->id) }}" method="POST">
     @csrf
     @method('PUT')
@@ -13,48 +13,48 @@
       <div class="card-header">
         <div>
           <div class="card-title">Role: {{ $role->name }}</div>
-          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+          <div  class="view-style-5b155501a">
             Centang fitur yang dapat diakses oleh pengguna dengan role ini.
           </div>
         </div>
-        <div style="display: flex; gap: 10px;">
+        <div  class="view-style-d5f7d6ccc">
           <a href="{{ route('roles.index') }}" class="btn btn-secondary">Batal</a>
-          <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Privilege</button>
+          <button type="submit" class="btn btn-primary"> Simpan Perubahan Privilege</button>
         </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: 24px;">
+      <div class="form-group view-style-8d703344e" >
         <label for="name" class="form-label">Nama Role</label>
-        <input 
-          type="text" 
-          name="name" 
-          id="name" 
-          value="{{ old('name', $role->name) }}" 
-          class="form-control" 
+        <input
+          type="text"
+          name="name"
+          id="name"
+          value="{{ old('name', $role->name) }}"
+          class="form-control"
           required
         >
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
-        <h4 style="font-size: 14px; font-weight: 700;">Pengaturan Hak Akses (Privileges)</h4>
+      <div  class="view-style-54d1242ea">
+        <h4  class="view-style-bfd0a5721">Pengaturan Hak Akses (Privileges)</h4>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllCheckboxes()">Centang Semua / Hapus Semua</button>
       </div>
 
       <div class="grid grid-cols-2">
         @foreach($allPermissions as $group => $permissions)
-        <div style="background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
-          <div style="font-weight: 700; text-transform: uppercase; font-size: 12px; color: var(--accent); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <div  class="view-style-dff2c36ac">
+          <div  class="view-style-10dd8ff11">
             Modul: {{ strtoupper($group) }}
           </div>
 
           @foreach($permissions as $perm)
           @php $hasPerm = $role->hasPermissionTo($perm->name); @endphp
-          <div style="margin-bottom: 8px;">
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text-primary);">
-              <input 
-                type="checkbox" 
-                name="permissions[]" 
-                value="{{ $perm->name }}" 
+          <div  class="view-style-7f3cbaf64">
+            <label  class="view-style-662fee459">
+              <input
+                type="checkbox"
+                name="permissions[]"
+                value="{{ $perm->name }}"
                 class="perm-checkbox"
                 {{ $hasPerm ? 'checked' : '' }}
               >
@@ -66,9 +66,9 @@
         @endforeach
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+      <div  class="view-style-e3dd1f649">
         <a href="{{ route('roles.index') }}" class="btn btn-secondary">Batal</a>
-        <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Privilege</button>
+        <button type="submit" class="btn btn-primary"> Simpan Perubahan Privilege</button>
       </div>
     </div>
   </form>

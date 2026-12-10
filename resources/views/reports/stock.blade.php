@@ -12,27 +12,27 @@
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>SKU</th>
-          <th>Stock</th>
-          <th>UoM</th>
-          <th style="text-align: right;">Qty</th>
+          <th scope="col">SKU</th>
+          <th scope="col">Stock</th>
+          <th scope="col">UoM</th>
+          <th scope="col"  class="view-style-13cbe03b9">Qty</th>
         </tr>
       </thead>
       <tbody>
         @forelse($stocks as $stk)
         <tr>
           <td class="font-mono font-weight-bold">{{ $stk->item->sku }}</td>
-          <td style="font-weight: 600;">{{ $stk->item->name }}</td>
+          <td  class="view-style-5c05f4afa">{{ $stk->item->name }}</td>
           <td>{{ $stk->item->uom->name }}</td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">
             {{ number_format($stk->quantity, 0) }}
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+          <td colspan="4"  class="view-style-53dcf8967">
             Belum ada data stok barang.
           </td>
         </tr>
@@ -41,7 +41,7 @@
     </table>
   </div>
 
-  <div style="margin-top: 16px;" class="no-print">
+  <div  class="no-print view-style-d265a6b9b">
     {{ $stocks->links() }}
   </div>
 </div>

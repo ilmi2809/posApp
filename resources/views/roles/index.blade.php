@@ -7,25 +7,25 @@
 <div class="card">
   <div class="card-header">
     <div class="card-title">Daftar Role & Privilege</div>
-    <button onclick="document.getElementById('createRoleModal').style.display='block'" class="btn btn-primary">
+    <button onclick="openModal('createRoleModal')" class="btn btn-primary">
       + Tambah Role
     </button>
   </div>
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>Nama Role</th>
-          <th>Jumlah Privilege</th>
-          <th>Daftar Hak Akses</th>
-          <th style="text-align: center;">Aksi</th>
+          <th scope="col">Nama Role</th>
+          <th scope="col">Jumlah Privilege</th>
+          <th scope="col">Daftar Hak Akses</th>
+          <th scope="col"  class="view-style-72a68ac34">Aksi</th>
         </tr>
       </thead>
       <tbody>
         @foreach($roles as $role)
         <tr>
-          <td style="font-weight: 700; width: 160px;">
+          <td  class="view-style-3e0ebc63f">
             @if($role->name === 'Superadmin')
               <span class="badge badge-danger">Superadmin</span>
             @elseif($role->name === 'Admin Stock')
@@ -36,16 +36,16 @@
           </td>
           <td class="font-mono">{{ $role->permissions->count() }} Hak Akses</td>
           <td>
-            <div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 600px;">
+            <div  class="view-style-59d3bc80e">
               @foreach($role->permissions->take(8) as $perm)
-                <span class="badge badge-secondary" style="font-size: 10px;">{{ $perm->name }}</span>
+                <span class="badge badge-secondary view-style-cdc34a99c" >{{ $perm->name }}</span>
               @endforeach
               @if($role->permissions->count() > 8)
-                <span class="badge badge-secondary" style="font-size: 10px;">+{{ $role->permissions->count() - 8 }} lainnya</span>
+                <span class="badge badge-secondary view-style-cdc34a99c" >+{{ $role->permissions->count() - 8 }} lainnya</span>
               @endif
             </div>
           </td>
-          <td style="text-align: center; width: 140px;">
+          <td  class="view-style-2ad17b1c9">
             <a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary btn-sm">Atur Privilege</a>
           </td>
         </tr>
@@ -56,11 +56,11 @@
 </div>
 
 <!-- Modal Create Role -->
-<div id="createRoleModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #FFF; width: 100%; max-width: 480px; border-radius: 8px; padding: 24px; margin: 40px auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-      <h3 style="font-size: 16px; font-weight: 700;">Tambah Role Baru</h3>
-      <button onclick="document.getElementById('createRoleModal').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+<div id="createRoleModal"  class="modal view-style-e281769eb">
+  <div  role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="modal-panel view-style-82c5c2a4b">
+    <div  class="view-style-fcce5372e">
+      <h3 id="dialogTitle"  class="view-style-199aecf0a">Tambah Role Baru</h3>
+      <button aria-label="Tutup" onclick="closeModal('createRoleModal')"  class="view-style-33fccb0cc"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <form action="{{ route('roles.store') }}" method="POST">
@@ -70,8 +70,8 @@
         <input type="text" name="name" class="form-control" placeholder="Contoh: Supervisor" required>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="button" onclick="document.getElementById('createRoleModal').style.display='none'" class="btn btn-secondary">Batal</button>
+      <div  class="view-style-b92b7d9f5">
+        <button aria-label="Tutup" type="button" onclick="closeModal('createRoleModal')" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button type="submit" class="btn btn-primary">Simpan Role</button>
       </div>
     </form>

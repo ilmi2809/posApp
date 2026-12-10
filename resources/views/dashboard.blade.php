@@ -1,126 +1,29 @@
 @extends('layouts.app')
-
 @section('title', 'Dashboard - Toko Material A')
 @section('page-header', 'Dashboard')
-
 @section('content')
-<div class="grid grid-cols-4" style="margin-bottom: 24px;">
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Penjualan Hari Ini</div>
-    <div style="font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 6px;" class="font-mono">
-      Rp {{ number_format($totalSalesToday, 0, ',', '.') }}
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Transaksi Hari Ini</div>
-    <div style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-top: 6px;" class="font-mono">
-      {{ $totalOrdersToday }} Order
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Total Item</div>
-    <div style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-top: 6px;" class="font-mono">
-      {{ $totalItems }} Item
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Stok Menipis</div>
-    <div style="font-size: 22px; font-weight: 700; color: {{ count($lowStockItems) > 0 ? 'var(--warning)' : 'var(--success)' }}; margin-top: 6px;" class="font-mono">
-      {{ count($lowStockItems) }} Item
-    </div>
-  </div>
+<p class="label"><b>01</b> Hari ini</p>
+<div class="grid grid-cols-4 dashboard-stats">
+  <article class="card stat"><div class="stat-k">Penjualan hari ini</div><div class="stat-v is-accent num">Rp {{ number_format($totalSalesToday, 0, ',', '.') }}</div></article>
+  <article class="card stat"><div class="stat-k">Transaksi hari ini</div><div class="stat-v num">{{ $totalOrdersToday }}<small>Order</small></div></article>
+  <article class="card stat"><div class="stat-k">Total item</div><div class="stat-v num">{{ $totalItems }}<small>Item</small></div></article>
+  <article class="card stat"><div class="stat-k">Stok menipis</div><div class="stat-v num {{ count($lowStockItems) > 0 ? 'is-warn' : 'is-ok' }}">{{ count($lowStockItems) }}</div></article>
 </div>
-
-<div class="grid grid-cols-2">
-  <!-- Peringatan Stok -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">Item Stok Kurang dari 10</div>
-      <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm">Kelola Stok</a>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>SKU</th>
-            <th>Nama Item</th>
-            <th style="text-align: right;">Stok</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          @forelse($lowStockItems as $stk)
-          <tr>
-            <td class="font-mono">{{ $stk->item->sku }}</td>
-            <td style="font-weight: 500;">{{ $stk->item->name }}</td>
-            <td style="text-align: right;" class="font-mono">{{ number_format($stk->quantity, 0) }} {{ $stk->item->uom->symbol ?? $stk->item->uom->name }}</td>
-            <td>
-              @if($stk->quantity <= 0)
-                <span class="badge badge-danger">Stok Habis</span>
-              @else
-                <span class="badge badge-warning">Stok Menipis</span>
-              @endif
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 20px;">
-              ✅ Semua stok barang dalam kondisi aman.
-            </td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Transaksi Terakhir -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">🧾 Transaksi Penjualan Terbaru</div>
-      <a href="{{ route('orders.index') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>No Invoice</th>
-            <th>Kasir</th>
-            <th style="text-align: right;">Total</th>
-            <th>Waktu</th>
-          </tr>
-        </thead>
-        <tbody>
-          @forelse($recentOrders as $ord)
-          <tr>
-            <td class="font-mono font-weight-bold">
-              <a href="{{ route('orders.receipt', $ord->id) }}" style="color: var(--accent); text-decoration: none;">
-                {{ $ord->invoice_number }}
-              </a>
-            </td>
-            <td>{{ $ord->user->name }}</td>
-            <td style="text-align: right;" class="font-mono font-weight-bold">
-              Rp {{ number_format($ord->total, 0, ',', '.') }}
-            </td>
-            <td style="font-size: 12px; color: var(--text-secondary);">
-              {{ $ord->created_at->format('d/m/Y H:i') }}
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 20px;">
-              Belum ada transaksi hari ini.
-            </td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-  </div>
+<p class="label"><b>02</b> Perlu perhatian</p>
+<div class="grid grid-cols-2 dashboard-tables">
+  <section class="card card-flush">
+    <header class="card-header"><h2 class="card-title">Stok di bawah 10</h2><a href="{{ route('items.index') }}" class="more">Kelola stok <svg class="ico" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></header>
+    <div class="table-responsive"><table class="table"><th scope="col"ead><tr><th scope="col">SKU</th><th scope="col">Nama barang</th><th scope="col" class="t-right">Stok</th><th scope="col">Status</th></tr></thead><tbody>
+      @forelse($lowStockItems as $stk)<tr><td class="code">{{ $stk->item->sku }}</td><td class="t-strong">{{ $stk->item->name }}</td><td class="t-right num">{{ number_format($stk->quantity, 0) }} {{ $stk->item->uom->symbol ?? $stk->item->uom->name }}</td><td>@if($stk->quantity <= 0)<span class="badge badge-danger">Habis</span>@else<span class="badge badge-warning">Menipis</span>@endif</td></tr>
+      @empty<tr><td colspan="4" class="t-empty">Semua stok barang dalam kondisi aman.</td></tr>@endforelse
+    </tbody></table></div>
+  </section>
+  <section class="card card-flush">
+    <header class="card-header"><h2 class="card-title">Transaksi terbaru</h2><a href="{{ route('orders.index') }}" class="more">Lihat semua <svg class="ico" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></header>
+    <div class="table-responsive"><table class="table"><th scope="col"ead><tr><th scope="col">No. invoice</th><th scope="col">Kasir</th><th scope="col" class="t-right">Total</th><th scope="col">Waktu</th></tr></thead><tbody>
+      @forelse($recentOrders as $ord)<tr><td class="code"><a class="invoice-link" href="{{ route('orders.receipt', $ord->id) }}">{{ $ord->invoice_number }}</a></td><td>{{ $ord->user->name }}</td><td class="t-right num">Rp {{ number_format($ord->total, 0, ',', '.') }}</td><td class="num">{{ $ord->created_at->format('d/m/Y H:i') }}</td></tr>
+      @empty<tr><td colspan="4" class="t-empty">Belum ada transaksi hari ini.</td></tr>@endforelse
+    </tbody></table></div>
+  </section>
 </div>
 @endsection

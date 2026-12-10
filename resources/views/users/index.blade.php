@@ -7,27 +7,27 @@
 <div class="card">
   <div class="card-header">
     <div class="card-title">Daftar User</div>
-    <button onclick="document.getElementById('createUserModal').style.display='block'" class="btn btn-primary">
+    <button onclick="openModal('createUserModal')" class="btn btn-primary">
       + Tambah User
     </button>
   </div>
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>Nama Lengkap</th>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Role / Jabatan</th>
-          <th>Tanggal Dibuat</th>
-          <th style="text-align: center;">Aksi</th>
+          <th scope="col">Nama Lengkap</th>
+          <th scope="col">Username</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role / Jabatan</th>
+          <th scope="col">Tanggal Dibuat</th>
+          <th scope="col"  class="view-style-72a68ac34">Aksi</th>
         </tr>
       </thead>
       <tbody>
         @foreach($users as $usr)
         <tr>
-          <td style="font-weight: 600;">{{ $usr->name }}</td>
+          <td  class="view-style-5c05f4afa">{{ $usr->name }}</td>
           <td class="font-mono">{{ $usr->username }}</td>
           <td>{{ $usr->email ?? '-' }}</td>
           <td>
@@ -40,16 +40,16 @@
               <span class="badge badge-success">Kasir</span>
             @endif
           </td>
-          <td style="font-size: 12.5px; color: var(--text-secondary);">{{ $usr->created_at->format('d/m/Y') }}</td>
-          <td style="text-align: center;">
-            <button 
-              onclick="openEditUserModal({{ json_encode($usr) }}, '{{ $roleName }}')" 
+          <td  class="view-style-801bd41bb">{{ $usr->created_at->format('d/m/Y') }}</td>
+          <td  class="view-style-72a68ac34">
+            <button
+              onclick="openEditUserModal({{ json_encode($usr) }}, '{{ $roleName }}')"
               class="btn btn-secondary btn-sm"
             >
               Edit
             </button>
             @if($usr->id !== auth()->id())
-            <form action="{{ route('users.destroy', $usr->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Yakin hapus user ini?')">
+            <form action="{{ route('users.destroy', $usr->id) }}" method="POST"  onsubmit="return confirm('Yakin hapus user ini?')" class="view-style-9548f4c53">
               @csrf
               @method('DELETE')
               <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
@@ -64,11 +64,11 @@
 </div>
 
 <!-- Modal Create User -->
-<div id="createUserModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #FFF; width: 100%; max-width: 460px; border-radius: 8px; padding: 24px; margin: 40px auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-      <h3 style="font-size: 16px; font-weight: 700;">Tambah User Baru</h3>
-      <button onclick="document.getElementById('createUserModal').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+<div id="createUserModal"  class="modal view-style-e281769eb">
+  <div  role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="modal-panel view-style-b250e6452">
+    <div  class="view-style-fcce5372e">
+      <h3 id="dialogTitle"  class="view-style-199aecf0a">Tambah User Baru</h3>
+      <button aria-label="Tutup" onclick="closeModal('createUserModal')"  class="view-style-33fccb0cc"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <form action="{{ route('users.store') }}" method="POST">
@@ -102,8 +102,8 @@
         </select>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="button" onclick="document.getElementById('createUserModal').style.display='none'" class="btn btn-secondary">Batal</button>
+      <div  class="view-style-b92b7d9f5">
+        <button aria-label="Tutup" type="button" onclick="closeModal('createUserModal')" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button type="submit" class="btn btn-primary">Simpan User</button>
       </div>
     </form>
@@ -111,11 +111,11 @@
 </div>
 
 <!-- Modal Edit User -->
-<div id="editUserModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #FFF; width: 100%; max-width: 460px; border-radius: 8px; padding: 24px; margin: 40px auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-      <h3 style="font-size: 16px; font-weight: 700;">Edit User</h3>
-      <button onclick="document.getElementById('editUserModal').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+<div id="editUserModal"  class="modal view-style-e281769eb">
+  <div  role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="modal-panel view-style-b250e6452">
+    <div  class="view-style-fcce5372e">
+      <h3 id="dialogTitle"  class="view-style-199aecf0a">Edit User</h3>
+      <button aria-label="Tutup" onclick="closeModal('editUserModal')"  class="view-style-33fccb0cc"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <form id="editUserForm" method="POST">
@@ -150,8 +150,8 @@
         </select>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="button" onclick="document.getElementById('editUserModal').style.display='none'" class="btn btn-secondary">Batal</button>
+      <div  class="view-style-b92b7d9f5">
+        <button aria-label="Tutup" type="button" onclick="closeModal('editUserModal')" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button type="submit" class="btn btn-primary">Update User</button>
       </div>
     </form>
@@ -167,7 +167,7 @@
     document.getElementById('edit_user_username').value = user.username;
     document.getElementById('edit_user_email').value = user.email || '';
     document.getElementById('edit_user_role').value = currentRole;
-    document.getElementById('editUserModal').style.display = 'block';
+    openModal('editUserModal');
   }
 </script>
 @endpush

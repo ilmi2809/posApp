@@ -4,64 +4,64 @@
 @section('page-header', 'Struk Transaksi Selesai')
 
 @section('content')
-<div class="no-print" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
-  <a href="{{ route('orders.index') }}" class="btn btn-secondary">← Kembali ke Riwayat</a>
-  <div style="display: flex; gap: 10px;">
-    <button onclick="window.print()" class="btn btn-primary">🖨️ Cetak Struk / Invoice</button>
-    <a href="{{ route('orders.create') }}" class="btn btn-secondary">🛒 Order Baru</a>
+<div class="page-tools no-print" >
+  <a href="{{ route('orders.index') }}" class="btn btn-secondary"> Kembali ke Riwayat</a>
+  <div  class="view-style-d5f7d6ccc">
+    <button onclick="window.print()" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg> Cetak struk</button>
+    <a href="{{ route('orders.create') }}" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg> Order baru</a>
   </div>
 </div>
 
-<div class="card" style="max-width: 500px; margin: 0 auto; padding: 28px; background: #FFF; border: 1px solid var(--border);">
-  <div style="text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px;">
-    <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">TOKO MATERIAL A</div>
-    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Jl. Raya Bahan Bangunan No. 88, Jakarta</div>
-    <div style="font-size: 12px; color: var(--text-secondary);">Telp: (021) 555-0199</div>
+<div class="receipt" >
+  <div  class="view-style-2d1729705">
+    <div  class="view-style-337446b0f">TOKO MATERIAL A</div>
+    <div  class="view-style-5b155501a">Jl. Raya Bahan Bangunan No. 88, Jakarta</div>
+    <div  class="view-style-5e6969ea6">Telp: (021) 555-0199</div>
   </div>
 
-  <div style="font-size: 12.5px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-      <span style="color: var(--text-secondary);">No. Invoice</span>
-      <span class="font-mono" style="font-weight: 700; color: var(--accent);">{{ $order->invoice_number }}</span>
+  <div  class="view-style-0ce0581d2">
+    <div  class="view-style-581a0c990">
+      <span  class="view-style-f0e9c0247">No. Invoice</span>
+      <span class="font-mono view-style-de1b56672" >{{ $order->invoice_number }}</span>
     </div>
-    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-      <span style="color: var(--text-secondary);">Tanggal & Waktu</span>
+    <div  class="view-style-581a0c990">
+      <span  class="view-style-f0e9c0247">Tanggal & Waktu</span>
       <span class="font-mono">{{ $order->transaction_date->format('d/m/Y H:i') }}</span>
     </div>
-    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-      <span style="color: var(--text-secondary);">Kasir</span>
+    <div  class="view-style-581a0c990">
+      <span  class="view-style-f0e9c0247">Kasir</span>
       <span>{{ $order->user->name }}</span>
     </div>
-    <div style="display: flex; justify-content: space-between;">
-      <span style="color: var(--text-secondary);">Metode Bayar</span>
+    <div  class="view-style-6d94a70f6">
+      <span  class="view-style-f0e9c0247">Metode Bayar</span>
       <span class="badge badge-secondary">{{ $order->paymentMethod->name }}</span>
     </div>
   </div>
 
   <!-- Items Table -->
-  <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px;">
-    <thead>
-      <tr style="border-bottom: 1px solid var(--border); text-align: left;">
-        <th style="padding-bottom: 8px;">Item</th>
-        <th style="padding-bottom: 8px; text-align: center;">Qty</th>
-        <th style="padding-bottom: 8px; text-align: right;">Harga</th>
-        <th style="padding-bottom: 8px; text-align: right;">Subtotal</th>
+  <table  class="view-style-35fd48316">
+    <th scope="col"ead>
+      <tr  class="view-style-74908f453">
+        <th scope="col"  class="view-style-a2525a266">Item</th>
+        <th scope="col"  class="view-style-ded64351e">Qty</th>
+        <th scope="col"  class="view-style-06a34ce17">Harga</th>
+        <th scope="col"  class="view-style-06a34ce17">Subtotal</th>
       </tr>
     </thead>
     <tbody>
       @foreach($order->orderDetails as $detail)
-      <tr style="border-bottom: 1px dashed #F1F5F9;">
-        <td style="padding: 8px 0; font-weight: 500;">
+      <tr  class="view-style-9b58cf264">
+        <td  class="view-style-c40ce09c5">
           {{ $detail->item->name }}
-          <div class="font-mono" style="font-size: 11px; color: var(--text-secondary);">{{ $detail->item->sku }}</div>
+          <div class="font-mono view-style-9ef9b37ea" >{{ $detail->item->sku }}</div>
         </td>
-        <td style="padding: 8px 0; text-align: center;" class="font-mono">
+        <td  class="font-mono view-style-152784f61">
           {{ number_format($detail->qty, 0) }} {{ $detail->item->uom->symbol ?? '' }}
         </td>
-        <td style="padding: 8px 0; text-align: right;" class="font-mono">
+        <td  class="font-mono view-style-d7f5c4236">
           {{ number_format($detail->price, 0, ',', '.') }}
         </td>
-        <td style="padding: 8px 0; text-align: right;" class="font-mono font-weight-bold">
+        <td  class="font-mono font-weight-bold view-style-d7f5c4236">
           {{ number_format($detail->subtotal, 0, ',', '.') }}
         </td>
       </tr>
@@ -70,22 +70,22 @@
   </table>
 
   <!-- Financial Summary -->
-  <div style="border-top: 2px dashed var(--border); padding-top: 12px; font-size: 13px;">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-      <span style="color: var(--text-secondary);">Subtotal</span>
+  <div  class="view-style-5d6f219c7">
+    <div  class="view-style-0c50af4df">
+      <span  class="view-style-f0e9c0247">Subtotal</span>
       <span class="font-mono">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
     </div>
-    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-      <span style="color: var(--text-secondary);">Pajak PPn (11%)</span>
+    <div  class="view-style-e112bb69e">
+      <span  class="view-style-f0e9c0247">Pajak PPn (11%)</span>
       <span class="font-mono">Rp {{ number_format($order->tax, 0, ',', '.') }}</span>
     </div>
-    <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 16px; font-weight: 800;">
+    <div  class="view-style-f5a7ec6ec">
       <span>TOTAL BAYAR</span>
-      <span class="font-mono" style="color: var(--accent);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+      <span class="font-mono view-style-d0269b0fc" >Rp {{ number_format($order->total, 0, ',', '.') }}</span>
     </div>
   </div>
 
-  <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--text-secondary);">
+  <div  class="view-style-acaa74a27">
     Terima kasih telah berbelanja di Toko Material A!<br>
     Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.
   </div>

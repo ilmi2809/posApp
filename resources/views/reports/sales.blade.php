@@ -10,8 +10,8 @@
     <button onclick="window.print()" class="btn btn-secondary btn-sm no-print">Cetak Laporan</button>
   </div>
 
-  <form action="{{ route('reports.sales') }}" method="GET" class="no-print" style="margin-bottom: 24px;">
-    <div style="display: flex; gap: 16px; align-items: flex-end;">
+  <form action="{{ route('reports.sales') }}" method="GET" class="no-print view-style-8d703344e" >
+    <div  class="view-style-1751da34f">
       <div>
         <label for="start_date" class="form-label">Tanggal Awal</label>
         <input type="date" name="start_date" id="start_date" value="{{ request('start_date', $startDate->format('Y-m-d')) }}" class="form-control">
@@ -27,21 +27,21 @@
     </div>
   </form>
 
-  <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+  <div  class="view-style-1151acec6">
     Periode Laporan: <strong>{{ $startDate->format('d-m-Y') }}</strong> s/d <strong>{{ $endDate->format('d-m-Y') }}</strong>
   </div>
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>Tgl Penjualan</th>
-          <th>SKU</th>
-          <th>Item</th>
-          <th style="text-align: right;">Qty</th>
-          <th>UoM</th>
-          <th style="text-align: right;">Harga Sebelum Pajak</th>
-          <th style="text-align: right;">Harga Setelah Pajak</th>
+          <th scope="col">Tgl Penjualan</th>
+          <th scope="col">SKU</th>
+          <th scope="col">Item</th>
+          <th scope="col"  class="view-style-13cbe03b9">Qty</th>
+          <th scope="col">UoM</th>
+          <th scope="col"  class="view-style-13cbe03b9">Harga Sebelum Pajak</th>
+          <th scope="col"  class="view-style-13cbe03b9">Harga Setelah Pajak</th>
         </tr>
       </thead>
       <tbody>
@@ -51,19 +51,19 @@
           $hargaSetelahPajak = round($detail->subtotal * 1.11);
         @endphp
         <tr>
-          <td class="font-mono" style="font-size: 13px;">{{ $detail->order->transaction_date->format('d-m-Y') }}</td>
+          <td class="font-mono view-style-eefff2f8d" >{{ $detail->order->transaction_date->format('d-m-Y') }}</td>
           <td class="font-mono font-weight-bold">{{ $detail->item->sku }}</td>
-          <td style="font-weight: 600;">{{ $detail->item->name }}</td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">{{ number_format($detail->qty, 0) }}</td>
+          <td  class="view-style-5c05f4afa">{{ $detail->item->name }}</td>
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">{{ number_format($detail->qty, 0) }}</td>
           <td>{{ $detail->item->uom->name }}</td>
-          <td style="text-align: right;" class="font-mono">Rp {{ number_format($hargaSebelumPajak, 0, ',', '.') }}</td>
-          <td style="text-align: right; color: var(--accent);" class="font-mono font-weight-bold">
+          <td  class="font-mono view-style-13cbe03b9">Rp {{ number_format($hargaSebelumPajak, 0, ',', '.') }}</td>
+          <td  class="font-mono font-weight-bold view-style-e73d2f160">
             Rp {{ number_format($hargaSetelahPajak, 0, ',', '.') }}
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+          <td colspan="7"  class="view-style-53dcf8967">
             Tidak ada data transaksi penjualan pada rentang tanggal ini.
           </td>
         </tr>
@@ -72,7 +72,7 @@
     </table>
   </div>
 
-  <div style="margin-top: 16px;" class="no-print">
+  <div  class="no-print view-style-d265a6b9b">
     {{ $orderDetails->links() }}
   </div>
 </div>

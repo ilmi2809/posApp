@@ -13,13 +13,13 @@
   </div>
 
   <!-- Filter Form -->
-  <form action="{{ route('orders.index') }}" method="GET" style="margin-bottom: 20px;">
-    <div style="display: flex; gap: 12px; align-items: flex-end;">
-      <div style="flex: 1;">
+  <form action="{{ route('orders.index') }}" method="GET"  class="view-style-b75fad000">
+    <div  class="view-style-f007eef0d">
+      <div  class="view-style-ee3d55bf9">
         <label for="search" class="form-label">Cari Invoice / Kasir</label>
         <input type="text" name="search" id="search" value="{{ request('search') }}" class="form-control" placeholder="No Invoice / Nama Kasir...">
       </div>
-      <div style="width: 180px;">
+      <div  class="view-style-850668138">
         <label for="date" class="form-label">Tanggal Transaksi</label>
         <input type="date" name="date" id="date" value="{{ request('date') }}" class="form-control">
       </div>
@@ -32,39 +32,39 @@
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>No. Invoice</th>
-          <th>Tanggal & Waktu</th>
-          <th>Kasir</th>
-          <th>Metode Bayar</th>
-          <th style="text-align: right;">Subtotal</th>
-          <th style="text-align: right;">Pajak (11%)</th>
-          <th style="text-align: right;">Total</th>
-          <th style="text-align: center;">Aksi</th>
+          <th scope="col">No. Invoice</th>
+          <th scope="col">Tanggal & Waktu</th>
+          <th scope="col">Kasir</th>
+          <th scope="col">Metode Bayar</th>
+          <th scope="col"  class="view-style-13cbe03b9">Subtotal</th>
+          <th scope="col"  class="view-style-13cbe03b9">Pajak (11%)</th>
+          <th scope="col"  class="view-style-13cbe03b9">Total</th>
+          <th scope="col"  class="view-style-72a68ac34">Aksi</th>
         </tr>
       </thead>
       <tbody>
         @forelse($orders as $ord)
         <tr>
-          <td class="font-mono font-weight-bold" style="color: var(--accent);">
+          <td class="font-mono font-weight-bold view-style-d0269b0fc" >
             {{ $ord->invoice_number }}
           </td>
-          <td class="font-mono" style="font-size: 13px;">
+          <td class="font-mono view-style-eefff2f8d" >
             {{ $ord->transaction_date->format('d/m/Y H:i') }}
           </td>
-          <td style="font-weight: 500;">{{ $ord->user->name }}</td>
+          <td  class="view-style-af5bb0afd">{{ $ord->user->name }}</td>
           <td><span class="badge badge-secondary">{{ $ord->paymentMethod->name }}</span></td>
-          <td style="text-align: right;" class="font-mono">Rp {{ number_format($ord->subtotal, 0, ',', '.') }}</td>
-          <td style="text-align: right;" class="font-mono">Rp {{ number_format($ord->tax, 0, ',', '.') }}</td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">Rp {{ number_format($ord->total, 0, ',', '.') }}</td>
-          <td style="text-align: center;">
-            <a href="{{ route('orders.receipt', $ord->id) }}" class="btn btn-secondary btn-sm">🖨️ Struk</a>
+          <td  class="font-mono view-style-13cbe03b9">Rp {{ number_format($ord->subtotal, 0, ',', '.') }}</td>
+          <td  class="font-mono view-style-13cbe03b9">Rp {{ number_format($ord->tax, 0, ',', '.') }}</td>
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">Rp {{ number_format($ord->total, 0, ',', '.') }}</td>
+          <td  class="view-style-72a68ac34">
+            <a href="{{ route('orders.receipt', $ord->id) }}" class="btn btn-secondary btn-sm"> Struk</a>
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+          <td colspan="8"  class="view-style-53dcf8967">
             Belum ada transaksi ditemukan.
           </td>
         </tr>
@@ -73,7 +73,7 @@
     </table>
   </div>
 
-  <div style="margin-top: 16px;">
+  <div  class="view-style-d265a6b9b">
     {{ $orders->links() }}
   </div>
 </div>

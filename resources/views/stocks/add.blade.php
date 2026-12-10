@@ -4,30 +4,30 @@
 @section('page-header', 'Kelola Stok')
 
 @section('content')
-<div style="max-width: 600px; margin: 0 auto;">
+<div  class="view-style-a04348ea6">
   <div class="card">
     <div class="card-header">
       <div class="card-title">Tambah Stok Masuk (Stock In)</div>
-      <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm">← Batal</a>
+      <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm"> Batal</a>
     </div>
 
     <!-- Item Information Summary -->
-    <div style="background: #F8FAFC; padding: 14px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 20px;">
-      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-        <span style="color: var(--text-secondary);">SKU Barang</span>
+    <div  class="view-style-30fb545a4">
+      <div  class="view-style-0c50af4df">
+        <span  class="view-style-f0e9c0247">SKU Barang</span>
         <span class="font-mono font-weight-bold">{{ $item->sku }}</span>
       </div>
-      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-        <span style="color: var(--text-secondary);">Nama Barang</span>
-        <span style="font-weight: 600;">{{ $item->name }}</span>
+      <div  class="view-style-0c50af4df">
+        <span  class="view-style-f0e9c0247">Nama Barang</span>
+        <span  class="view-style-5c05f4afa">{{ $item->name }}</span>
       </div>
-      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-        <span style="color: var(--text-secondary);">Satuan (UoM)</span>
+      <div  class="view-style-0c50af4df">
+        <span  class="view-style-f0e9c0247">Satuan (UoM)</span>
         <span>{{ $item->uom->name }} ({{ $item->uom->symbol }})</span>
       </div>
-      <div style="display: flex; justify-content: space-between;">
-        <span style="color: var(--text-secondary);">Stok Saat Ini</span>
-        <span class="font-mono font-weight-bold" style="color: var(--accent);">
+      <div  class="view-style-6d94a70f6">
+        <span  class="view-style-f0e9c0247">Stok Saat Ini</span>
+        <span class="font-mono font-weight-bold view-style-d0269b0fc" >
           {{ number_format($item->stock->quantity ?? 0, 0) }} {{ $item->uom->symbol }}
         </span>
       </div>
@@ -37,31 +37,31 @@
       @csrf
       <div class="form-group">
         <label for="quantity" class="form-label">Jumlah Stok Masuk (Wajib > 0)</label>
-        <input 
-          type="number" 
-          name="quantity" 
-          id="quantity" 
+        <input
+          type="number"
+          name="quantity"
+          id="quantity"
           step="any"
-          min="0.01" 
-          class="form-control font-mono" 
-          placeholder="Contoh: 50" 
-          required 
+          min="0.01"
+          class="form-control font-mono"
+          placeholder="Contoh: 50"
+          required
           autofocus
         >
       </div>
 
       <div class="form-group">
         <label for="note" class="form-label">Catatan / Referensi Penerimaan (Opsional)</label>
-        <textarea 
-          name="note" 
-          id="note" 
-          rows="3" 
-          class="form-control" 
+        <textarea
+          name="note"
+          id="note"
+          rows="3"
+          class="form-control"
           placeholder="Catatan / Referensi"
         ></textarea>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+      <div  class="view-style-e3dd1f649">
         <a href="{{ route('stocks.index') }}" class="btn btn-secondary">Batal</a>
         <button type="submit" class="btn btn-primary">Simpan Stok Masuk</button>
       </div>

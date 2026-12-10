@@ -8,19 +8,19 @@
   <div class="card-header">
     <div class="card-title">Daftar Barang & Stok</div>
     @can('item.create')
-    <button onclick="document.getElementById('createItemModal').style.display='block'" class="btn btn-primary">
+    <button onclick="openModal('createItemModal')" class="btn btn-primary">
       + Tambah Item Baru
     </button>
     @endcan
   </div>
 
-  <form action="{{ route('items.index') }}" method="GET" style="margin-bottom: 20px;">
-    <div style="display: flex; gap: 12px; align-items: flex-end;">
-      <div style="flex: 1;">
+  <form action="{{ route('items.index') }}" method="GET"  class="view-style-b75fad000">
+    <div  class="view-style-f007eef0d">
+      <div  class="view-style-ee3d55bf9">
         <label for="search" class="form-label">Cari SKU / Nama Barang / Kategori</label>
         <input type="text" name="search" id="search" value="{{ request('search') }}" class="form-control" placeholder="Cari SKU, Nama Barang, Kategori...">
       </div>
-      <div style="width: 200px;">
+      <div  class="view-style-ec060bac5">
         <label for="status" class="form-label">Status Stok</label>
         <select name="status" id="status" class="form-select">
           <option value="">Semua Status</option>
@@ -37,16 +37,16 @@
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>SKU</th>
-          <th>Nama Item</th>
-          <th>Kategori</th>
-          <th>Satuan (UoM)</th>
-          <th style="text-align: right;">Harga Jual</th>
-          <th style="text-align: right;">Stok saat Ini</th>
-          <th>Status Stok</th>
-          <th style="text-align: center;">Aksi</th>
+          <th scope="col">SKU</th>
+          <th scope="col">Nama Item</th>
+          <th scope="col">Kategori</th>
+          <th scope="col">Satuan (UoM)</th>
+          <th scope="col"  class="view-style-13cbe03b9">Harga Jual</th>
+          <th scope="col"  class="view-style-13cbe03b9">Stok saat Ini</th>
+          <th scope="col">Status Stok</th>
+          <th scope="col"  class="view-style-72a68ac34">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -56,13 +56,13 @@
         @endphp
         <tr>
           <td class="font-mono font-weight-bold">{{ $item->sku }}</td>
-          <td style="font-weight: 600;">{{ $item->name }}</td>
+          <td  class="view-style-5c05f4afa">{{ $item->name }}</td>
           <td><span class="badge badge-secondary">{{ $item->category ?? '-' }}</span></td>
           <td>{{ $item->uom->name }} ({{ $item->uom->symbol }})</td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">
             Rp {{ number_format($item->price->selling_price ?? 0, 0, ',', '.') }}
           </td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">
             {{ number_format($qty, 0) }}
           </td>
           <td>
@@ -74,23 +74,23 @@
               <span class="badge badge-success">Stok Normal</span>
             @endif
           </td>
-          <td style="text-align: center;">
-            <div style="display: flex; gap: 6px; justify-content: center;">
+          <td  class="view-style-72a68ac34">
+            <div  class="view-style-fc8edf751">
               @can('stock.add')
               <a href="{{ route('stocks.add', $item->id) }}" class="btn btn-primary btn-sm" title="Input Stok Masuk">
                 + Stok
               </a>
               @endcan
               @if(auth()->user()->can('item.update') || auth()->user()->can('item.edit'))
-              <button 
-                onclick="openEditModal({{ json_encode($item) }}, {{ $item->price->selling_price ?? 0 }})" 
+              <button
+                onclick="openEditModal({{ json_encode($item) }}, {{ $item->price->selling_price ?? 0 }})"
                 class="btn btn-secondary btn-sm"
               >
                 Edit
               </button>
               @endif
               @can('item.delete')
-              <form action="{{ route('items.destroy', $item->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
+              <form action="{{ route('items.destroy', $item->id) }}" method="POST"  onsubmit="return confirm('Yakin ingin menghapus item ini?')" class="view-style-9548f4c53">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
@@ -101,7 +101,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+          <td colspan="8"  class="view-style-53dcf8967">
             Belum ada item barang.
           </td>
         </tr>
@@ -110,17 +110,17 @@
     </table>
   </div>
 
-  <div style="margin-top: 16px;">
+  <div  class="view-style-d265a6b9b">
     {{ $items->links() }}
   </div>
 </div>
 
 <!-- Modal Create Item -->
-<div id="createItemModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #FFF; width: 100%; max-width: 500px; border-radius: 8px; padding: 24px; margin: 40px auto; position: relative;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-      <h3 style="font-size: 16px; font-weight: 700;">Tambah Item Barang Baru</h3>
-      <button onclick="document.getElementById('createItemModal').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+<div id="createItemModal"  class="modal view-style-e281769eb">
+  <div  role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="modal-panel view-style-8e8b6e6bf">
+    <div  class="view-style-fcce5372e">
+      <h3 id="dialogTitle"  class="view-style-199aecf0a">Tambah Item Barang Baru</h3>
+      <button aria-label="Tutup" onclick="closeModal('createItemModal')"  class="view-style-33fccb0cc"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <form action="{{ route('items.store') }}" method="POST">
@@ -159,8 +159,8 @@
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="button" onclick="document.getElementById('createItemModal').style.display='none'" class="btn btn-secondary">Batal</button>
+      <div  class="view-style-b92b7d9f5">
+        <button aria-label="Tutup" type="button" onclick="closeModal('createItemModal')" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button type="submit" class="btn btn-primary">Simpan Item</button>
       </div>
     </form>
@@ -168,11 +168,11 @@
 </div>
 
 <!-- Modal Edit Item -->
-<div id="editItemModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #FFF; width: 100%; max-width: 500px; border-radius: 8px; padding: 24px; margin: 40px auto; position: relative;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-      <h3 style="font-size: 16px; font-weight: 700;">Edit Item Barang</h3>
-      <button onclick="document.getElementById('editItemModal').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+<div id="editItemModal"  class="modal view-style-e281769eb">
+  <div  role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="modal-panel view-style-8e8b6e6bf">
+    <div  class="view-style-fcce5372e">
+      <h3 id="dialogTitle"  class="view-style-199aecf0a">Edit Item Barang</h3>
+      <button aria-label="Tutup" onclick="closeModal('editItemModal')"  class="view-style-33fccb0cc"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <form id="editItemForm" method="POST">
@@ -180,9 +180,9 @@
       @method('PUT')
       <div class="form-group">
         <label class="form-label">SKU Barang</label>
-        <input type="text" id="edit_sku" class="form-control font-mono" readonly
-          style="background-color: var(--bg); color: var(--text-secondary); cursor: not-allowed;">
-        <small style="color: var(--text-secondary); font-size: 11.5px;">SKU tidak dapat diubah setelah dibuat.</small>
+        <input type="text" id="edit_sku" class="form-control font-mono view-style-b90426bf4" readonly
+          >
+        <small  class="view-style-5dd478094">SKU tidak dapat diubah setelah dibuat.</small>
       </div>
 
       <div class="form-group">
@@ -208,11 +208,11 @@
 
       <div class="form-group">
         <label class="form-label">Harga Jual (Rp)</label>
-        <input type="number" id="edit_selling_price" name="selling_price" step="any" min="0" class="form-control font-mono" required>
+        <input type="number" id="edit_selling_price" name="selling_price" step="any" min="0" class="form-control font-mono" required @cannot('price.update') readonly @endcannot>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="button" onclick="document.getElementById('editItemModal').style.display='none'" class="btn btn-secondary">Batal</button>
+      <div  class="view-style-b92b7d9f5">
+        <button aria-label="Tutup" type="button" onclick="closeModal('editItemModal')" class="btn btn-secondary"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button type="submit" class="btn btn-primary">Update Item</button>
       </div>
     </form>
@@ -229,7 +229,7 @@
     document.getElementById('edit_category').value = item.category || '';
     document.getElementById('edit_uom_id').value = item.uom_id;
     document.getElementById('edit_selling_price').value = price;
-    document.getElementById('editItemModal').style.display = 'block';
+    openModal('editItemModal');
   }
 </script>
 @endpush

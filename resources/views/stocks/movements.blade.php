@@ -6,13 +6,13 @@
 @section('content')
 <div class="card">
 
-  <form action="{{ route('stocks.movements') }}" method="GET" style="margin-bottom: 20px;">
-    <div style="display: flex; gap: 12px; align-items: flex-end;">
-      <div style="flex: 1;">
+  <form action="{{ route('stocks.movements') }}" method="GET"  class="view-style-b75fad000">
+    <div  class="view-style-f007eef0d">
+      <div  class="view-style-ee3d55bf9">
         <label for="search" class="form-label">Cari SKU / Nama Barang</label>
         <input type="text" name="search" id="search" value="{{ request('search') }}" class="form-control" placeholder="Search item...">
       </div>
-      <div style="width: 180px;">
+      <div  class="view-style-850668138">
         <label for="type" class="form-label">Jenis Mutasi</label>
         <select name="type" id="type" class="form-select">
           <option value="">Semua Mutasi</option>
@@ -29,48 +29,48 @@
 
   <div class="table-responsive">
     <table class="table">
-      <thead>
+      <th scope="col"ead>
         <tr>
-          <th>Tanggal & Waktu</th>
-          <th>SKU</th>
-          <th>Nama Barang</th>
-          <th>Jenis Mutasi</th>
-          <th style="text-align: right;">Jumlah</th>
-          <th style="text-align: right;">Stok Awal</th>
-          <th style="text-align: right;">Stok Akhir</th>
-          <th>User / Operator</th>
-          <th>Catatan / Ref</th>
+          <th scope="col">Tanggal & Waktu</th>
+          <th scope="col">SKU</th>
+          <th scope="col">Nama Barang</th>
+          <th scope="col">Jenis Mutasi</th>
+          <th scope="col"  class="view-style-13cbe03b9">Jumlah</th>
+          <th scope="col"  class="view-style-13cbe03b9">Stok Awal</th>
+          <th scope="col"  class="view-style-13cbe03b9">Stok Akhir</th>
+          <th scope="col">User / Operator</th>
+          <th scope="col">Catatan / Ref</th>
         </tr>
       </thead>
       <tbody>
         @forelse($movements as $mvt)
         <tr>
-          <td class="font-mono" style="font-size: 12.5px;">{{ $mvt->created_at->format('d/m/Y H:i:s') }}</td>
+          <td class="font-mono view-style-ad2a2ac29" >{{ $mvt->created_at->format('d/m/Y H:i:s') }}</td>
           <td class="font-mono font-weight-bold">{{ $mvt->item->sku }}</td>
-          <td style="font-weight: 500;">{{ $mvt->item->name }}</td>
+          <td  class="view-style-af5bb0afd">{{ $mvt->item->name }}</td>
           <td>
             @if($mvt->type === 'IN')
-              <span class="badge badge-success">🟢 STOK MASUK</span>
+              <span class="badge badge-success">Masuk</span>
             @else
-              <span class="badge badge-danger">🔴 STOK KELUAR</span>
+              <span class="badge badge-danger">Keluar</span>
             @endif
           </td>
-          <td style="text-align: right;" class="font-mono font-weight-bold {{ $mvt->type === 'IN' ? 'text-success' : 'text-danger' }}">
-            {{ $mvt->type === 'IN' ? '+' : '-' }}{{ number_format($mvt->quantity, 0) }} {{ $mvt->item->uom->symbol ?? '' }}
+          <td class="t-right num font-weight-bold">
+            {{ number_format($mvt->quantity, 0) }} {{ $mvt->item->uom->symbol ?? '' }}
           </td>
-          <td style="text-align: right;" class="font-mono">{{ number_format($mvt->stock_before, 0) }}</td>
-          <td style="text-align: right;" class="font-mono font-weight-bold">{{ number_format($mvt->stock_after, 0) }}</td>
+          <td  class="font-mono view-style-13cbe03b9">{{ number_format($mvt->stock_before, 0) }}</td>
+          <td  class="font-mono font-weight-bold view-style-13cbe03b9">{{ number_format($mvt->stock_after, 0) }}</td>
           <td>{{ $mvt->user->name }}</td>
-          <td style="font-size: 12.5px; color: var(--text-secondary);">
+          <td  class="view-style-801bd41bb">
             {{ $mvt->note ?? '-' }}
             @if($mvt->order)
-              (<a href="{{ route('orders.receipt', $mvt->order->id) }}" style="color: var(--accent);">{{ $mvt->order->invoice_number }}</a>)
+              (<a href="{{ route('orders.receipt', $mvt->order->id) }}"  class="view-style-d0269b0fc">{{ $mvt->order->invoice_number }}</a>)
             @endif
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="9" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+          <td colspan="9"  class="view-style-53dcf8967">
             Belum ada riwayat mutasi stok.
           </td>
         </tr>
@@ -79,7 +79,7 @@
     </table>
   </div>
 
-  <div style="margin-top: 16px;">
+  <div  class="view-style-d265a6b9b">
     {{ $movements->links() }}
   </div>
 </div>
