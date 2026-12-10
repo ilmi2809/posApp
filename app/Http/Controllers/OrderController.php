@@ -6,7 +6,6 @@ use App\Models\Item;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Services\OrderService;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,35 +40,21 @@ class OrderController extends Controller
             'items.*.qty.gt' => 'Jumlah barang harus lebih dari 0.',
         ]);
 
-        try {
-            $order = $this->orderService->createOrder(
-                itemsArray: $request->input('items'),
-                paymentMethodId: (int) $request->input('payment_method_id'),
-                userId: Auth::id()
-            );
+        // Business errors are ValidationExceptions: Laravel sends them back as form errors
+        $order = $this->orderService->createOrder(
+            itemsArray: $request->input('items'),
+            paymentMethodId: (int) $request->input('payment_method_id'),
+            userId: Auth::id()
+        );
 
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Transaksi order berhasil diproses.',
-                    'order_id' => $order->id,
-                    'receipt_url' => route('orders.receipt', $order->id),
-                ]);
-            }
+        return redirect()->route('orders.receipt', $order->id)
+            ->with('success', "Transaksi {$order->invoice_number} berhasil diproses!");
+    }
 
-            return redirect()->route('orders.receipt', $order->id)
-                ->with('success', "Transaksi {$order->invoice_number} berhasil diproses!");
-
-        } catch (Exception $e) {
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
-
-            return back()->withInput()->with('error', $e->getMessage());
-        }
+    // Kasir sees only their own transactions unless they have full permission
+    private function onlyOwnOrders(): bool
+    {
+        return Auth::user()->hasRole('Kasir') && ! Auth::user()->can('user.view');
     }
 
     public function index(Request $request)
@@ -77,8 +62,7 @@ class OrderController extends Controller
         $query = Order::with(['user', 'paymentMethod', 'orderDetails.item'])
             ->latest();
 
-        // If Kasir, show their own transactions unless they have full permission
-        if (Auth::user()->hasRole('Kasir') && ! Auth::user()->can('user.view')) {
+        if ($this->onlyOwnOrders()) {
             $query->where('user_id', Auth::id());
         }
 
@@ -108,6 +92,8 @@ class OrderController extends Controller
 
     public function receipt(Order $order)
     {
+        abort_if($this->onlyOwnOrders() && (int) $order->user_id !== (int) Auth::id(), 403);
+
         $order->load(['user', 'paymentMethod', 'orderDetails.item.uom']);
 
         return view('orders.receipt', compact('order'));

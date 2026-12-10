@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Services\StockService;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -37,19 +36,15 @@ class StockController extends Controller
             'quantity.gt' => 'Jumlah stok masuk harus lebih besar dari 0.',
         ]);
 
-        try {
-            $this->stockService->addStock(
-                itemId: $item->id,
-                quantity: (float) $request->input('quantity'),
-                userId: Auth::id(),
-                note: $request->input('note')
-            );
+        $this->stockService->addStock(
+            itemId: $item->id,
+            quantity: (float) $request->input('quantity'),
+            userId: Auth::id(),
+            note: $request->input('note')
+        );
 
-            return redirect()->route('stocks.index')
-                ->with('success', "Stok untuk item '{$item->name}' berhasil ditambahkan.");
-        } catch (Exception $e) {
-            return back()->withInput()->with('error', $e->getMessage());
-        }
+        return redirect()->route('stocks.index')
+            ->with('success', "Stok untuk item '{$item->name}' berhasil ditambahkan.");
     }
 
     public function movements(Request $request)

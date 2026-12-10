@@ -45,7 +45,7 @@ class PosSystemTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('orders.create'));
+        $response->assertRedirect(route('orders.index'));
         $this->assertAuthenticatedAs($this->kasir);
     }
 
@@ -56,7 +56,7 @@ class PosSystemTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('stocks.index'));
+        $response->assertRedirect(route('items.index'));
         $this->assertAuthenticatedAs($this->adminStock);
     }
 
@@ -83,8 +83,8 @@ class PosSystemTest extends TestCase
             'password' => 'password',
         ]);
 
-        // Should land on Admin Stock dashboard (stocks.index), NOT intended page of previous user
-        $response->assertRedirect(route('stocks.index'));
+        // Should land on Admin Stock dashboard (items.index), NOT intended page of previous user
+        $response->assertRedirect(route('items.index'));
     }
 
     public function test_kasir_can_process_order_with_tax_and_stock_deduction()
@@ -139,7 +139,7 @@ class PosSystemTest extends TestCase
             ],
         ]);
 
-        $response->assertSessionHas('error');
+        $response->assertSessionHasErrors('items');
 
         // Stock should remain unchanged
         $this->item->refresh();
@@ -160,5 +160,76 @@ class PosSystemTest extends TestCase
 
         $this->item->refresh();
         $this->assertEquals($initialStock + $addAmount, $this->item->stock->quantity);
+    }
+
+    public function test_view_permission_alone_does_not_allow_delete()
+    {
+        // Admin Stock has item.view but not item.delete
+        $this->actingAs($this->adminStock)->delete(route('items.destroy', $this->item))->assertForbidden();
+
+        $this->assertNotNull($this->item->fresh());
+    }
+
+    public function test_item_with_stock_history_cannot_be_deleted()
+    {
+        $this->actingAs($this->superadmin)->delete(route('items.destroy', $this->item))->assertSessionHas('error');
+
+        $this->assertNotNull($this->item->fresh());
+    }
+
+    public function test_kasir_cannot_open_another_users_receipt()
+    {
+        $order = Order::create([
+            'invoice_number' => 'INV/TEST/001',
+            'user_id' => $this->superadmin->id,
+            'payment_method_id' => $this->cashMethod->id,
+            'subtotal' => 0,
+            'tax' => 0,
+            'total' => 0,
+            'transaction_date' => now(),
+        ]);
+
+        $this->actingAs($this->kasir)->get(route('orders.receipt', $order))->assertForbidden();
+    }
+
+    public function test_built_in_role_cannot_be_renamed()
+    {
+        $role = \Spatie\Permission\Models\Role::findByName('Kasir');
+
+        $this->actingAs($this->superadmin)->put(route('roles.update', $role), ['name' => 'Cashier'])
+            ->assertSessionHas('error');
+
+        $this->assertSame('Kasir', $role->fresh()->name);
+    }
+
+    public function test_order_is_retried_when_invoice_number_is_taken()
+    {
+        // First number clashes with the seeded sample order, the retry gets a free one
+        $this->mock(\App\Services\InvoiceService::class)
+            ->shouldReceive('generateInvoiceNumber')
+            ->andReturn('INV/VIII/2022/001', 'INV/TEST/002');
+
+        $this->actingAs($this->kasir)->post('/orders', [
+            'payment_method_id' => $this->cashMethod->id,
+            'items' => [['item_id' => $this->item->id, 'qty' => 1]],
+        ]);
+
+        $this->assertTrue(Order::where('invoice_number', 'INV/TEST/002')->exists());
+        $this->assertSame(1, Order::where('invoice_number', 'INV/VIII/2022/001')->count());
+    }
+
+    public function test_second_order_in_a_month_gets_next_invoice_number()
+    {
+        $post = fn () => $this->actingAs($this->kasir)->post('/orders', [
+            'payment_method_id' => $this->cashMethod->id,
+            'items' => [['item_id' => $this->item->id, 'qty' => 1]],
+        ]);
+
+        $post();
+        $post();
+
+        $numbers = Order::latest('id')->take(2)->pluck('invoice_number');
+        $this->assertStringEndsWith('/002', $numbers[0]);
+        $this->assertStringEndsWith('/001', $numbers[1]);
     }
 }

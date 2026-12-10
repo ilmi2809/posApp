@@ -8,14 +8,18 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
+    // Code checks these roles by name (hasRole), so they can't be renamed or deleted
+    private const BUILT_IN_ROLES = ['Superadmin', 'Admin Stock', 'Kasir'];
+
+    private function groupedPermissions()
+    {
+        return Permission::all()->groupBy(fn ($perm) => explode('.', $perm->name)[0]);
+    }
+
     public function index()
     {
         $roles = Role::with('permissions')->get();
-        $allPermissions = Permission::all()->groupBy(function ($perm) {
-            $parts = explode('.', $perm->name);
-
-            return $parts[0] ?? 'general';
-        });
+        $allPermissions = $this->groupedPermissions();
 
         return view('roles.index', compact('roles', 'allPermissions'));
     }
@@ -39,11 +43,7 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
-        $allPermissions = Permission::all()->groupBy(function ($perm) {
-            $parts = explode('.', $perm->name);
-
-            return $parts[0] ?? 'general';
-        });
+        $allPermissions = $this->groupedPermissions();
 
         return view('roles.edit', compact('role', 'allPermissions'));
     }
@@ -56,6 +56,10 @@ class RoleController extends Controller
             'permissions.*' => ['exists:permissions,name'],
         ]);
 
+        if (in_array($role->name, self::BUILT_IN_ROLES) && $request->input('name') !== $role->name) {
+            return back()->withInput()->with('error', 'Nama role bawaan sistem tidak boleh diubah.');
+        }
+
         $role->name = $request->input('name');
         $role->save();
 
@@ -67,7 +71,7 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
-        if (in_array($role->name, ['Superadmin', 'Admin Stock', 'Kasir'])) {
+        if (in_array($role->name, self::BUILT_IN_ROLES)) {
             return back()->with('error', 'Role bawaan sistem tidak boleh dihapus.');
         }
 

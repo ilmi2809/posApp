@@ -25,6 +25,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Runs on every container start: only seed an empty database, never reset edited roles or data
+        if (User::exists()) {
+            return;
+        }
+
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -73,12 +78,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 3. Create Default Users
+        $password = env('SEED_PASSWORD') ?: (app()->isProduction() ? null : 'password');
+        if (! $password) {
+            throw new \RuntimeException('Set SEED_PASSWORD before seeding in production.');
+        }
+
         $superadmin = User::firstOrCreate(
             ['username' => 'superadmin'],
             [
                 'name' => 'Super Admin',
                 'email' => 'superadmin@material.com',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($password),
             ]
         );
         $superadmin->syncRoles([$superadminRole]);
@@ -88,7 +98,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Admin Gudang',
                 'email' => 'adminstock@material.com',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($password),
             ]
         );
         $adminStock->syncRoles([$adminStockRole]);
@@ -98,7 +108,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Kasir Toko',
                 'email' => 'kasir@material.com',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($password),
             ]
         );
         $kasir->syncRoles([$kasirRole]);

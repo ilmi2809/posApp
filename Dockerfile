@@ -40,5 +40,6 @@ RUN chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/ht
 ENV PORT=10000
 EXPOSE 10000
 
-# Run migrations, seeders, and start Laravel app
+# Run migrations, seed an empty database (needs SEED_PASSWORD in production; skipped once users exist), start app.
+# The SQLite file must live on a persistent disk (or use MySQL), or every redeploy wipes all data.
 CMD php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=${PORT}

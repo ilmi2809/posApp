@@ -41,7 +41,8 @@ return [
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Take the write lock at the start, so two simultaneous orders wait instead of failing with "database is locked"
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

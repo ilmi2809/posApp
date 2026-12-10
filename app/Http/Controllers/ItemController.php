@@ -7,10 +7,10 @@ use App\Models\Price;
 use App\Models\Stock;
 use App\Models\StockMovement;
 use App\Models\Uom;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ItemController extends Controller
 {
@@ -45,17 +45,6 @@ class ItemController extends Controller
         return view('items.index', compact('items', 'uoms'));
     }
 
-    /**
-     * Generate SKU otomatis: ITM-00001, ITM-00002, dst.
-     */
-    private function generateSku(): string
-    {
-        $last = Item::orderByDesc('id')->lockForUpdate()->first();
-        $nextNumber = $last ? ($last->id + 1) : 1;
-
-        return 'ITM-'.str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
-    }
-
     public function store(Request $request)
     {
         $request->validate([
@@ -71,46 +60,43 @@ class ItemController extends Controller
             'selling_price.min' => 'Harga jual tidak boleh negatif.',
         ]);
 
-        try {
-            DB::transaction(function () use ($request) {
-                $sku = $this->generateSku();
+        DB::transaction(function () use ($request) {
+            $item = Item::create([
+                'sku' => 'TMP-'.Str::uuid(),
+                'name' => $request->input('name'),
+                'category' => $request->input('category'),
+                'uom_id' => $request->input('uom_id'),
+            ]);
 
-                $item = Item::create([
-                    'sku' => $sku,
-                    'name' => $request->input('name'),
-                    'category' => $request->input('category'),
-                    'uom_id' => $request->input('uom_id'),
-                ]);
+            // SKU from the item's own id (ITM-00001): ids are never reused, so neither are SKUs
+            $item->update(['sku' => 'ITM-'.str_pad($item->id, 5, '0', STR_PAD_LEFT)]);
 
-                Price::create([
+            Price::create([
+                'item_id' => $item->id,
+                'selling_price' => $request->input('selling_price'),
+            ]);
+
+            $initialStock = (float) ($request->input('initial_stock') ?? 0);
+            Stock::create([
+                'item_id' => $item->id,
+                'quantity' => $initialStock,
+            ]);
+
+            if ($initialStock > 0) {
+                StockMovement::create([
                     'item_id' => $item->id,
-                    'selling_price' => $request->input('selling_price'),
-                ]);
-
-                $initialStock = (float) ($request->input('initial_stock') ?? 0);
-                Stock::create([
-                    'item_id' => $item->id,
+                    'user_id' => Auth::id(),
+                    'type' => 'IN',
                     'quantity' => $initialStock,
+                    'stock_before' => 0,
+                    'stock_after' => $initialStock,
+                    'note' => 'Stok awal pendaftaran item baru',
                 ]);
+            }
+        });
 
-                if ($initialStock > 0) {
-                    StockMovement::create([
-                        'item_id' => $item->id,
-                        'user_id' => Auth::id(),
-                        'type' => 'IN',
-                        'quantity' => $initialStock,
-                        'stock_before' => 0,
-                        'stock_after' => $initialStock,
-                        'note' => 'Stok awal pendaftaran item baru',
-                    ]);
-                }
-            });
-
-            return redirect()->route('items.index')
-                ->with('success', 'Master Item baru berhasil ditambahkan.');
-        } catch (Exception $e) {
-            return back()->withInput()->with('error', 'Gagal menambah item: '.$e->getMessage());
-        }
+        return redirect()->route('items.index')
+            ->with('success', 'Master Item baru berhasil ditambahkan.');
     }
 
     public function update(Request $request, Item $item)
@@ -122,40 +108,43 @@ class ItemController extends Controller
             'selling_price' => ['required', 'numeric', 'min:0'],
         ]);
 
-        try {
-            DB::transaction(function () use ($request, $item) {
-                // SKU bersifat immutable — tidak bisa diubah setelah dibuat
-                $item->update([
-                    'name' => $request->input('name'),
-                    'category' => $request->input('category'),
-                    'uom_id' => $request->input('uom_id'),
-                ]);
+        $currentPrice = $item->price;
+        $priceChanged = ! $currentPrice || (float) $currentPrice->selling_price !== (float) $request->input('selling_price');
 
-                $currentPrice = $item->price;
-                if (! $currentPrice || (float) $currentPrice->selling_price !== (float) $request->input('selling_price')) {
-                    Price::create([
-                        'item_id' => $item->id,
-                        'selling_price' => $request->input('selling_price'),
-                    ]);
-                }
-            });
-
-            return redirect()->route('items.index')
-                ->with('success', 'Data item berhasil diperbarui.');
-        } catch (Exception $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+        if ($priceChanged && ! $request->user()->can('price.update')) {
+            return back()->withInput()->with('error', 'Anda tidak memiliki akses untuk mengubah harga jual.');
         }
+
+        DB::transaction(function () use ($request, $item, $priceChanged) {
+            // SKU bersifat immutable — tidak bisa diubah setelah dibuat
+            $item->update([
+                'name' => $request->input('name'),
+                'category' => $request->input('category'),
+                'uom_id' => $request->input('uom_id'),
+            ]);
+
+            if ($priceChanged) {
+                Price::create([
+                    'item_id' => $item->id,
+                    'selling_price' => $request->input('selling_price'),
+                ]);
+            }
+        });
+
+        return redirect()->route('items.index')
+            ->with('success', 'Data item berhasil diperbarui.');
     }
 
     public function destroy(Item $item)
     {
-        try {
-            $item->delete();
-
-            return redirect()->route('items.index')
-                ->with('success', 'Item berhasil dihapus.');
-        } catch (Exception $e) {
+        // Deleting would cascade away the stock audit trail, so items with history stay
+        if ($item->stockMovements()->exists() || $item->orderDetails()->exists()) {
             return back()->with('error', 'Tidak dapat menghapus item yang sudah memiliki riwayat transaksi/stok.');
         }
+
+        $item->delete();
+
+        return redirect()->route('items.index')
+            ->with('success', 'Item berhasil dihapus.');
     }
 }

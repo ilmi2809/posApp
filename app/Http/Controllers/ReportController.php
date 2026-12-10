@@ -11,6 +11,11 @@ class ReportController extends Controller
 {
     public function sales(Request $request)
     {
+        $request->validate([
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $startDate = $request->input('start_date')
             ? Carbon::createFromFormat('Y-m-d', $request->input('start_date'))->startOfDay()
             : Carbon::now()->startOfMonth();
@@ -30,11 +35,10 @@ class ReportController extends Controller
         return view('reports.sales', compact('orderDetails', 'startDate', 'endDate'));
     }
 
-    public function stock(Request $request)
+    public function stock()
     {
-        $date = $request->input('date')
-            ? Carbon::createFromFormat('Y-m-d', $request->input('date'))
-            : Carbon::today();
+        // Shows current stock only: there is no history snapshot to report a past date from
+        $date = Carbon::today();
 
         $stocks = Stock::with(['item.uom', 'item.price'])
             ->orderBy('quantity', 'asc')

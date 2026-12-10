@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Stock;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StockService
 {
@@ -59,15 +60,13 @@ class StockService
 
         if (! $stock || $stock->quantity < $quantity) {
             $available = $stock ? $stock->quantity : 0;
-            throw new \Exception("Stok barang tidak mencukupi. Stok tersedia: {$available}, diminta: {$quantity}.");
+            throw ValidationException::withMessages([
+                'items' => "Stok barang tidak mencukupi. Stok tersedia: {$available}, diminta: {$quantity}.",
+            ]);
         }
 
         $stockBefore = (float) $stock->quantity;
         $stockAfter = $stockBefore - $quantity;
-
-        if ($stockAfter < 0) {
-            throw new \Exception('Stok tidak boleh bernilai negatif.');
-        }
 
         $stock->quantity = $stockAfter;
         $stock->save();

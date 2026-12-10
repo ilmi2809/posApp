@@ -20,7 +20,7 @@ Route::get('/', function () {
 
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Authenticated Routes
@@ -48,21 +48,26 @@ Route::middleware(['auth'])->group(function () {
         ->name('stocks.movements');
 
     // Master Items
-    Route::resource('items', ItemController::class)->except(['create', 'show', 'edit'])->middleware('can:item.view');
+    Route::resource('items', ItemController::class)->except(['create', 'show', 'edit'])->middleware('can:item.view')
+        ->middlewareFor('store', 'can:item.create')->middlewareFor('update', 'can:item.update')->middlewareFor('destroy', 'can:item.delete');
 
     // Master UoM
-    Route::resource('uoms', UomController::class)->except(['create', 'show', 'edit'])->middleware('can:uom.view');
+    Route::resource('uoms', UomController::class)->except(['create', 'show', 'edit'])->middleware('can:uom.view')
+        ->middlewareFor('store', 'can:uom.create')->middlewareFor('update', 'can:uom.update')->middlewareFor('destroy', 'can:uom.delete');
 
     // Master Prices
     Route::get('/prices', [PriceController::class, 'index'])->middleware('can:price.view')->name('prices.index');
     Route::put('/prices/{item}', [PriceController::class, 'update'])->middleware('can:price.update')->name('prices.update');
 
     // Master Payment Methods
-    Route::resource('payment-methods', PaymentMethodController::class)->except(['create', 'show', 'edit'])->middleware('can:payment_method.view');
+    Route::resource('payment-methods', PaymentMethodController::class)->except(['create', 'show', 'edit'])->middleware('can:payment_method.view')
+        ->middlewareFor('store', 'can:payment_method.create')->middlewareFor('update', 'can:payment_method.update')->middlewareFor('destroy', 'can:payment_method.delete');
 
     // Master Users & Roles (Superadmin)
-    Route::resource('users', UserController::class)->except(['create', 'show', 'edit'])->middleware('can:user.view');
-    Route::resource('roles', RoleController::class)->except(['show'])->middleware('can:role.view');
+    Route::resource('users', UserController::class)->except(['create', 'show', 'edit'])->middleware('can:user.view')
+        ->middlewareFor('store', 'can:user.create')->middlewareFor('update', 'can:user.update')->middlewareFor('destroy', 'can:user.delete');
+    Route::resource('roles', RoleController::class)->except(['show'])->middleware('can:role.view')
+        ->middlewareFor(['create', 'store'], 'can:role.create')->middlewareFor(['edit', 'update'], 'can:role.update')->middlewareFor('destroy', 'can:role.delete');
 
     // Reports
     Route::prefix('reports')->name('reports.')->group(function () {
